@@ -14,7 +14,13 @@ import sqlite3
 import httpx
 from dotenv import load_dotenv
 from telegram import Update
-from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
+from telegram.ext import (
+    Application,
+    CommandHandler,
+    ContextTypes,
+    MessageHandler,
+    filters,
+)
 
 load_dotenv()
 
@@ -33,6 +39,7 @@ SUMMARY_PROMPT = os.getenv(
 
 
 # --- db ---
+
 
 def _db() -> sqlite3.Connection:
     con = sqlite3.connect(DB_PATH)
@@ -71,6 +78,7 @@ def fetch_from(chat_id: int, ts: str) -> list[tuple[str, str, str]]:
 
 # --- llm ---
 
+
 async def llm_summarize(transcript: str) -> str:
     payload = {
         "model": LLM_MODEL,
@@ -85,11 +93,16 @@ async def llm_summarize(transcript: str) -> str:
 
 # --- handlers ---
 
+
 async def on_message(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
     msg = update.effective_message
     if not msg or not msg.text:
         return
-    user = (msg.from_user.username or msg.from_user.first_name) if msg.from_user else "unknown"
+    user = (
+        (msg.from_user.username or msg.from_user.first_name)
+        if msg.from_user
+        else "unknown"
+    )
     save(msg.chat_id, msg.message_id, user, msg.text, msg.date.isoformat())
 
 
@@ -108,9 +121,19 @@ async def cmd_summarize(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
         return
 
     # ensure the anchor message is stored even if bot missed it
-    anchor_user = (reply.from_user.username or reply.from_user.first_name) if reply.from_user else "unknown"
+    anchor_user = (
+        (reply.from_user.username or reply.from_user.first_name)
+        if reply.from_user
+        else "unknown"
+    )
     if reply.text:
-        save(reply.chat_id, reply.message_id, anchor_user, reply.text, reply.date.isoformat())
+        save(
+            reply.chat_id,
+            reply.message_id,
+            anchor_user,
+            reply.text,
+            reply.date.isoformat(),
+        )
 
     rows = fetch_from(msg.chat_id, reply.date.isoformat())
     if not rows:
@@ -130,6 +153,7 @@ async def cmd_summarize(update: Update, _: ContextTypes.DEFAULT_TYPE) -> None:
 
 
 # --- main ---
+
 
 def main() -> None:
     app = Application.builder().token(TOKEN).build()
