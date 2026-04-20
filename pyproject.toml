@@ -11,6 +11,3 @@ dependencies = [
 [project.scripts]
 sumbot = "bot:main"
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
