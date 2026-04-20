@@ -15,7 +15,7 @@ Reply to any message with `/summarize` and the bot summarizes everything from th
 **1. Clone and enter the repo**
 
 ```sh
-git clone <repo-url>
+git clone [<repo-url>](https://github.com/marklr/telegram-summarizer-bot)
 cd sumbot
 ```
 
